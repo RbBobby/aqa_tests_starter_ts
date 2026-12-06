@@ -15,6 +15,9 @@ export const test = base.extend<Fixtures>({
   apiClient: async ({ request }, use) => {
     await use(new ApiClient(request));
   },
+  brandsService: async ({ apiClient }, use) => {
+    await use(new BrandsService(apiClient));
+  },
   productsService: async ({ apiClient }, use) => {
     await use(new ProductsService(apiClient));
   },

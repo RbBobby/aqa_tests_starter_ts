@@ -1,5 +1,9 @@
 import { test, expect } from '../fixtures';
 
+// TODO (ДЗ): импортировать productsResponseSchema из schemas/products.schema.ts
+// и валидировать JSON через .parse() во всех тестах этого файла.
+// Ручные проверки структуры заменить схемой, проверки количества и уникальности оставить.
+
 test.describe('Товары', { tag: ['@api', '@products', '@regress'] }, () => {
   test('Список содержит больше 33 товаров', { tag: '@smoke' }, async ({ productsService }) => {
     const response = await productsService.getProducts();

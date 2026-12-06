@@ -24,6 +24,36 @@ npm run report
 Playwright использует отдельный APIRequestContext для каждого теста и сам освобождает его.
 Число параллельных воркеров ограничено двумя.
 
+## Запуск в Docker
+
+Образ предназначен для существующих API-тестов: браузеры не устанавливаются.
+
+```bash
+docker build -t aqa-tests .
+docker run --rm aqa-tests
+```
+
+Для запуска отдельного набора переопределите команду:
+
+```bash
+docker run --rm aqa-tests npm run test:products
+docker run --rm aqa-tests npm run typecheck
+```
+
+Для передачи переменных окружения и сохранения отчётов на хосте:
+
+```bash
+docker run --rm --env-file .env \
+  -v "$(pwd)/playwright-report:/app/playwright-report" \
+  -v "$(pwd)/test-results:/app/test-results" \
+  -v "$(pwd)/allure-results:/app/allure-results" \
+  aqa-tests
+```
+
+Файл `.env` создаётся отдельно по `.env.example` и не включается в образ.
+Тестам нужен доступ к внешнему API. Результаты Allure сохраняются, но Java
+для генерации Allure HTML в образ не установлена; отчёт можно собрать на хосте.
+
 ## Структура
 
 ```text
@@ -106,3 +136,25 @@ npm run allure:open
 - [Automation Exercise API](https://automationexercise.com/api_list)
 - [Allure Playwright](https://allurereport.org/docs/playwright/)
 # aqa_tests_starter_ts
+
+## Zod: brands и домашнее задание по products
+
+Zod-схемы находятся в `schemas/`. В `brands.schema.ts` описаны бренд,
+ответ списка брендов и ответ на неподдерживаемый PUT. Тесты brands вызывают
+`.parse(await response.json())`: некорректный JSON приводит к падению теста
+с указанием проблемного поля, а результат получает тип из схемы.
+HTTP-статус проверяется отдельно, бизнес-проверки остаются в тестах.
+Типы `Brand` и `BrandsResponse` выведены через `z.infer`.
+
+**ДЗ:** заполните `schemas/products.schema.ts` по примеру brands.
+Опишите все поля товара, включая вложенную структуру `category` по реальному
+ответу API. Подключите схему во всех тестах products и в тесте товаров бренда.
+Замените ручные проверки структуры вызовом `.parse()`, сохранив проверки
+количества, уникальности ID и принадлежности бренду.
+
+**Готово, если:** `npm run typecheck`, `npm run test:brands` и
+`npm run test:products` проходят, а схема отклоняет отсутствующие обязательные
+поля, неправильные типы, неположительный или дробный ID и пустые строки.
+До выполнения ДЗ тесты products продолжают использовать ручные проверки.
+
+Справочник: [Zod: схемы и валидация](https://zod.dev/api).

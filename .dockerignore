@@ -1,0 +1,11 @@
+node_modules/
+.git/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+*.md
+.DS_Store

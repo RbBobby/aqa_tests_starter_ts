@@ -18,9 +18,10 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@types/node": "^22.0.0",
-    "typescript": "^5.9.0",
+    "allure-commandline": "^2.34.0",
     "allure-playwright": "^3.4.0",
-    "allure-commandline": "^2.34.0"
+    "typescript": "^5.9.0",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=22"

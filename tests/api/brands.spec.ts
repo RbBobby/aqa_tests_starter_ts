@@ -1,13 +1,11 @@
 import { test, expect } from '../fixtures';
-import { MESSAGE_METHOD_NOT_SUPPORTED } from '../../services/constants';
+import { brandsResponseSchema, updateBrandsResponseSchema } from '../../schemas/brands.schema';
 
 test.describe('Бренды', { tag: ['@api', '@brands', '@regress'] }, () => {
   test('Список содержит больше 10 брендов', { tag: '@smoke' }, async ({ brandsService }) => {
     const response = await brandsService.getBrands();
     expect(response.status()).toBe(200);
-    const body = await response.json();
-    expect(body.responseCode).toBe(200);
-    expect(Array.isArray(body.brands)).toBe(true);
+    const body = brandsResponseSchema.parse(await response.json());
     expect(body.brands.length).toBeGreaterThan(10);
   });
 
@@ -15,7 +13,7 @@ test.describe('Бренды', { tag: ['@api', '@brands', '@regress'] }, () => {
     test(`У каждого бренда есть поле ${field}`, async ({ brandsService }) => {
       const response = await brandsService.getBrands();
       expect(response.status()).toBe(200);
-      const { brands } = await response.json();
+      const { brands } = brandsResponseSchema.parse(await response.json());
       expect(brands.length).toBeGreaterThan(0);
       for (const brand of brands) expect(brand).toHaveProperty(field);
     });
@@ -25,8 +23,8 @@ test.describe('Бренды', { tag: ['@api', '@brands', '@regress'] }, () => {
     test(`Бренд ${brandName} присутствует в каталоге`, async ({ brandsService }) => {
       const response = await brandsService.getBrands();
       expect(response.status()).toBe(200);
-      const { brands } = await response.json();
-      expect(brands.map((brand: { brand: string }) => brand.brand)).toContain(brandName);
+      const { brands } = brandsResponseSchema.parse(await response.json());
+      expect(brands.map((brand) => brand.brand)).toContain(brandName);
     });
   }
 
@@ -36,9 +34,9 @@ test.describe('Бренды', { tag: ['@api', '@brands', '@regress'] }, () => {
       const productsResponse = await productsService.getProducts();
       expect(brandsResponse.status()).toBe(200);
       expect(productsResponse.status()).toBe(200);
-      const { brands } = await brandsResponse.json();
+      const { brands } = brandsResponseSchema.parse(await brandsResponse.json());
       const { products } = await productsResponse.json();
-      expect(brands.map((brand: { brand: string }) => brand.brand)).toContain(brandName);
+      expect(brands.map((brand) => brand.brand)).toContain(brandName);
       const selected = products.filter((product: { brand: string }) => product.brand === brandName);
       expect(selected.length).toBeGreaterThan(0);
       const ids = [];
@@ -56,9 +54,6 @@ test.describe('Бренды', { tag: ['@api', '@brands', '@regress'] }, () => {
   test('PUT списка брендов не поддерживается', async ({ brandsService }) => {
     const response = await brandsService.updateBrands();
     expect(response.status()).toBe(200);
-    expect(await response.json()).toMatchObject({
-      responseCode: 405,
-      message: MESSAGE_METHOD_NOT_SUPPORTED,
-    });
+    updateBrandsResponseSchema.parse(await response.json());
   });
 });
